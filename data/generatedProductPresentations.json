@@ -381,5 +381,81 @@
       "https://files.cdn.printful.com/files/dba/dba5b30ab01d5b8197e2b86b3ed360f0_preview.png"
     ],
     "garmentColor": "black"
+  },
+  {
+    "slug": "ugly-sweater-contest-winner-personality-still-ugly",
+    "frontImage": "https://files.cdn.printful.com/files/fec/fec378220b0f87119942bc37af4879f4_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/73c/73c5880cfe9196217affa50bfdcddfd2_preview.png",
+      "https://files.cdn.printful.com/files/1c0/1c0b4619717b21786f895dd61661e115_preview.png",
+      "https://files.cdn.printful.com/files/563/5638cf3b357de2ac8e630cd55ec7af63_preview.png",
+      "https://files.cdn.printful.com/files/fec/fec378220b0f87119942bc37af4879f4_preview.png"
+    ],
+    "garmentColor": "bone"
+  },
+  {
+    "slug": "ugly-sweater-contest-winner-personality-still-ugly-black",
+    "frontImage": "https://files.cdn.printful.com/files/646/6469d361b2ce85d29db2f9269446f30b_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/646/6469d361b2ce85d29db2f9269446f30b_preview.png"
+    ],
+    "garmentColor": "black"
+  },
+  {
+    "slug": "office-party-survivor-hr-has-questions",
+    "frontImage": "https://files.cdn.printful.com/files/a1c/a1c463cb78c556099e522ef922e612f7_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/3a1/3a1790d6384b0732550bc8d1e0d13302_preview.png",
+      "https://files.cdn.printful.com/files/486/4868f3ee56313233b55012cdb30813e5_preview.png",
+      "https://files.cdn.printful.com/files/5b6/5b66dd214794f76b7bcde30d3230215c_preview.png",
+      "https://files.cdn.printful.com/files/a1c/a1c463cb78c556099e522ef922e612f7_preview.png"
+    ],
+    "garmentColor": "bone"
+  },
+  {
+    "slug": "office-party-survivor-hr-has-questions-black",
+    "frontImage": "https://files.cdn.printful.com/files/6b5/6b5e3b13742fbf9dd927179c4494c790_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/6b5/6b5e3b13742fbf9dd927179c4494c790_preview.png"
+    ],
+    "garmentColor": "black"
+  },
+  {
+    "slug": "working-christmas-eve-holiday-pay-zero-joy",
+    "frontImage": "https://files.cdn.printful.com/files/676/67689b52d563111cd060c7c5c927847f_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/c74/c74dab68c22eb85f809f2d1d7d9b5bd8_preview.png",
+      "https://files.cdn.printful.com/files/fda/fdaa810062ea43bb42725c547cb4d30f_preview.png",
+      "https://files.cdn.printful.com/files/85f/85ff75d7832fa4707880a019538033b0_preview.png",
+      "https://files.cdn.printful.com/files/676/67689b52d563111cd060c7c5c927847f_preview.png"
+    ],
+    "garmentColor": "bone"
+  },
+  {
+    "slug": "working-christmas-eve-holiday-pay-zero-joy-black",
+    "frontImage": "https://files.cdn.printful.com/files/35a/35a6a1fe5a74a2d185e115494e0a3b49_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/35a/35a6a1fe5a74a2d185e115494e0a3b49_preview.png"
+    ],
+    "garmentColor": "black"
+  },
+  {
+    "slug": "new-year-s-resolution-lower-expectations",
+    "frontImage": "https://files.cdn.printful.com/files/84a/84ad4b71b4fa173f82c7112783851aec_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/714/71448015ac3af9b9aa24baf0af230ccd_preview.png",
+      "https://files.cdn.printful.com/files/01f/01f6408bb22c958271f3242de1fa9bcc_preview.png",
+      "https://files.cdn.printful.com/files/88f/88ff9850b8f5eb88e68db7ddfd542414_preview.png",
+      "https://files.cdn.printful.com/files/84a/84ad4b71b4fa173f82c7112783851aec_preview.png"
+    ],
+    "garmentColor": "bone"
+  },
+  {
+    "slug": "new-year-s-resolution-lower-expectations-black",
+    "frontImage": "https://files.cdn.printful.com/files/8b3/8b34d7e45e46fda450e08e645da40a19_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/8b3/8b34d7e45e46fda450e08e645da40a19_preview.png"
+    ],
+    "garmentColor": "black"
   }
 ]
