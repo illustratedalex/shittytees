@@ -6,7 +6,7 @@ import { useCart } from '@/lib/hooks/useCart';
 import { CartItem } from '@/lib/types/cart';
 import { evaluateVariantFulfillmentReadiness } from '@/lib/fulfillment/readiness';
 import DesignShowcase from '@/components/product/DesignShowcase';
-import { resolveProductGallery, resolveProductImage, toResolvedProductImage } from '@/lib/products/imageResolver';
+import { resolvePurchasableGallery, resolveProductImage, toResolvedProductImage } from '@/lib/products/imageResolver';
 import { SiteFooter, SiteHeader } from '@/components/layout';
 import Button from '@/components/common/Button';
 import Price from '@/components/common/Price';
@@ -61,7 +61,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
   const [addError, setAddError] = useState('');
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
-  const gallery = useMemo(() => resolveProductGallery(product), [product]);
+  const gallery = useMemo(() => resolvePurchasableGallery(product), [product]);
   const selectedGalleryImage = gallery[selectedImageIndex] || gallery[0];
   const selectedImage = selectedGalleryImage ? toResolvedProductImage(selectedGalleryImage) : resolveProductImage(product);
   const cartImage = resolveCartThumbnail(product);
