@@ -175,7 +175,7 @@ npm run catalog:migrate
 
 - Manual sync: `POST /api/printful/sync` (admin session or `Authorization: Bearer PRINTFUL_SYNC_SECRET`)
 - Sync status: `GET /api/printful/sync/status` (admin session)
-- Hourly automation: `GET /api/cron/printful-sync` via Vercel cron with `Authorization: Bearer PRINTFUL_SYNC_SECRET`
+- Hourly automation: `GET /api/cron/printful-sync` (`vercel.json`, `0 * * * *`) on the production deployment. Vercel Cron sends `Authorization: Bearer CRON_SECRET`. The same route still accepts `Authorization: Bearer PRINTFUL_SYNC_SECRET` for a manual call. New Printful products are stored as drafts.
 
 ### Type Checking
 
