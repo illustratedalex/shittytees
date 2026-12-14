@@ -457,5 +457,24 @@
       "https://files.cdn.printful.com/files/8b3/8b34d7e45e46fda450e08e645da40a19_preview.png"
     ],
     "garmentColor": "black"
+  },
+  {
+    "slug": "motel-misery-no-vacancy-for-your-bullshit",
+    "frontImage": "https://files.cdn.printful.com/files/435/435df1595de6d3b49e3e2b25f7f8fb6d_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/f1e/f1e7f1e50e6de3326eb2ecd53a964814_preview.png",
+      "https://files.cdn.printful.com/files/261/2614a7359e3f5a88d1ee62ac1794daf8_preview.png",
+      "https://files.cdn.printful.com/files/628/6289a5723fe9dfb796edf002e6127a3f_preview.png",
+      "https://files.cdn.printful.com/files/435/435df1595de6d3b49e3e2b25f7f8fb6d_preview.png"
+    ],
+    "garmentColor": "bone"
+  },
+  {
+    "slug": "motel-misery-no-vacancy-for-your-bullshit-black",
+    "frontImage": "https://files.cdn.printful.com/files/c50/c500529bf2e2d43317b4eb097709e8bf_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/c50/c500529bf2e2d43317b4eb097709e8bf_preview.png"
+    ],
+    "garmentColor": "black"
   }
 ]
