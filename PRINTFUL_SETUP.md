@@ -31,9 +31,16 @@ Fulfillment gating switch:
   - `false` by default
   - must be `true` before any Stripe-paid order can be sent to Printful
 
-Sync safety secret (for future secured sync operations):
+Sync safety secret (manual sync and the admin-compatible bearer):
 
 - `PRINTFUL_SYNC_SECRET`
+
+Scheduled sync secret (Vercel Cron on the production deployment):
+
+- `CRON_SECRET`
+  - Sensitive environment variable on the Vercel project, Production target
+  - At least 16 random header-safe characters, with no leading or trailing spaces
+  - Captured when the production deployment is built, so set it before that deploy or redeploy after saving it
 
 Catalog repository mode:
 
@@ -65,7 +72,7 @@ Runtime sync controls:
 
 - Manual: `POST /api/printful/sync` (admin cookie or bearer `PRINTFUL_SYNC_SECRET`)
 - Status: `GET /api/printful/sync/status` (admin cookie)
-- Hourly cron: `GET /api/cron/printful-sync` with bearer `PRINTFUL_SYNC_SECRET`
+- Hourly cron: `GET /api/cron/printful-sync` with bearer `CRON_SECRET` (Vercel Cron) or `PRINTFUL_SYNC_SECRET` (manual). New products stay `publish_status='draft'`.
 
 Local publication controls:
 

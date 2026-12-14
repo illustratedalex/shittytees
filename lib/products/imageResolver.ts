@@ -282,6 +282,15 @@ export function resolveProductGallery(product: ProductLike): ProductImage[] {
   ]);
 }
 
+// Gallery shown on the product page. Artwork-only entries (the blank Printful shirt
+// stored as the first synced image) are previews, and selecting one flips the whole
+// page into the "being updated" state, so keep them out whenever a real mockup exists.
+export function resolvePurchasableGallery(product: ProductLike): ProductImage[] {
+  const gallery = resolveProductGallery(product);
+  const mockups = gallery.filter((image) => image.role !== 'artwork');
+  return mockups.length ? mockups : gallery;
+}
+
 export function resolvePrimaryProductImageData(product: ProductLike): ProductImage | undefined {
   return selectPrimaryProductImage(resolveProductGallery(product));
 }
