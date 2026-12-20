@@ -476,5 +476,100 @@
       "https://files.cdn.printful.com/files/c50/c500529bf2e2d43317b4eb097709e8bf_preview.png"
     ],
     "garmentColor": "black"
+  },
+  {
+    "slug": "shortest-day-of-the-year-still-too-long",
+    "frontImage": "https://files.cdn.printful.com/files/211/211e10d741c44ebd8327b4d45e3a6931_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/814/814f1afa447e65b3e13f431c9bea35e2_preview.png",
+      "https://files.cdn.printful.com/files/004/004abd2e3b73af9e4de24c45265f551c_preview.png",
+      "https://files.cdn.printful.com/files/5b2/5b25011ec83909cc57b7f097aaf5b2a9_preview.png",
+      "https://files.cdn.printful.com/files/211/211e10d741c44ebd8327b4d45e3a6931_preview.png"
+    ],
+    "garmentColor": "bone"
+  },
+  {
+    "slug": "shortest-day-of-the-year-still-too-long-black",
+    "frontImage": "https://files.cdn.printful.com/files/945/94528e142e98011e142cab514b6e0006_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/945/94528e142e98011e142cab514b6e0006_preview.png"
+    ],
+    "garmentColor": "black"
+  },
+  {
+    "slug": "i-return-gifts-not-calls",
+    "frontImage": "https://files.cdn.printful.com/files/97b/97b92f2d7c7c9fada4490c9e0d200517_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/47a/47a902f302111abfab82f6910c84cd99_preview.png",
+      "https://files.cdn.printful.com/files/ccc/ccc15129b68ae335a6c8425453dbf38e_preview.png",
+      "https://files.cdn.printful.com/files/b4b/b4bf0161d6dd54a24a8f1af93ba6b44f_preview.png",
+      "https://files.cdn.printful.com/files/97b/97b92f2d7c7c9fada4490c9e0d200517_preview.png"
+    ],
+    "garmentColor": "bone"
+  },
+  {
+    "slug": "i-return-gifts-not-calls-black",
+    "frontImage": "https://files.cdn.printful.com/files/577/5779728b8cf73c28df3cf14f88895ba5_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/577/5779728b8cf73c28df3cf14f88895ba5_preview.png"
+    ],
+    "garmentColor": "black"
+  },
+  {
+    "slug": "year-end-review-showed-up-mostly",
+    "frontImage": "https://files.cdn.printful.com/files/a0f/a0f994f0aa9fbb73566f4aef63933cc1_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/085/0853cf726f5e25e174b2f1ed901506e7_preview.png",
+      "https://files.cdn.printful.com/files/77e/77e66ae3676c89453271e98e766c0624_preview.png",
+      "https://files.cdn.printful.com/files/23b/23b9f28905068db7b3d193fb13e1482c_preview.png",
+      "https://files.cdn.printful.com/files/a0f/a0f994f0aa9fbb73566f4aef63933cc1_preview.png"
+    ],
+    "garmentColor": "bone"
+  },
+  {
+    "slug": "year-end-review-showed-up-mostly-black",
+    "frontImage": "https://files.cdn.printful.com/files/9ec/9ec40cfea72ad8370cbffdd645b80f90_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/9ec/9ec40cfea72ad8370cbffdd645b80f90_preview.png"
+    ],
+    "garmentColor": "black"
+  },
+  {
+    "slug": "no-kings-no-bosses-no-bullshit",
+    "frontImage": "https://files.cdn.printful.com/files/dfe/dfe4f865136d33aa86d0a5c89b5a1c95_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/3a0/3a0c7d6dd60f5a54ebf24637e12a8d6b_preview.png",
+      "https://files.cdn.printful.com/files/052/052f101a2dfcda49786e26607acdf3a9_preview.png",
+      "https://files.cdn.printful.com/files/840/840d21d650f78e71777f17494a052141_preview.png",
+      "https://files.cdn.printful.com/files/dfe/dfe4f865136d33aa86d0a5c89b5a1c95_preview.png"
+    ],
+    "garmentColor": "bone"
+  },
+  {
+    "slug": "no-kings-no-bosses-no-bullshit-black",
+    "frontImage": "https://files.cdn.printful.com/files/553/55331d7ba8c36db3e49a1871e4023cc4_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/553/55331d7ba8c36db3e49a1871e4023cc4_preview.png"
+    ],
+    "garmentColor": "black"
+  },
+  {
+    "slug": "champagne-at-midnight-regret-by-12-05",
+    "frontImage": "https://files.cdn.printful.com/files/a65/a6582e1c3711c19cdbd2760d779ec2b3_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/18a/18a8e9c2c1c32449f13f51b8e4de7267_preview.png",
+      "https://files.cdn.printful.com/files/136/136a16e7a600c94ee7b39eaf5e151290_preview.png",
+      "https://files.cdn.printful.com/files/658/658ce1e939abcfb04546e37773ba0b06_preview.png",
+      "https://files.cdn.printful.com/files/a65/a6582e1c3711c19cdbd2760d779ec2b3_preview.png"
+    ],
+    "garmentColor": "bone"
+  },
+  {
+    "slug": "champagne-at-midnight-regret-by-12-05-black",
+    "frontImage": "https://files.cdn.printful.com/files/ae7/ae73850b5af6740432e3ebd8f12533a7_preview.png",
+    "detailImages": [
+      "https://files.cdn.printful.com/files/ae7/ae73850b5af6740432e3ebd8f12533a7_preview.png"
+    ],
+    "garmentColor": "black"
   }
 ]
