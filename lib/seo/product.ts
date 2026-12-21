@@ -1,4 +1,5 @@
 import type { Product, ProductVariant } from '@/lib/types/product';
+import { merchantReturnPolicy, offerShippingDetails } from './merchant';
 import { absoluteAssetUrl, BRAND_NAME, siteOrigin } from './site';
 
 const IN_STOCK = 'https://schema.org/InStock';
@@ -43,6 +44,9 @@ function offerForVariant(variant: OfferVariant, currency: string, pageUrl: strin
     priceCurrency: currency,
     price,
     availability: variant.available ? IN_STOCK : OUT_OF_STOCK,
+    itemCondition: 'https://schema.org/NewCondition',
+    shippingDetails: offerShippingDetails(),
+    hasMerchantReturnPolicy: merchantReturnPolicy(),
     ...(variant.sku ? { sku: variant.sku } : {}),
   };
 }

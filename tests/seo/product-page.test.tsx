@@ -66,5 +66,8 @@ describe('product page search metadata', () => {
     expect(html).toContain('"name":"Shitty Tees"');
     expect(html).toContain('13.92');
     expect(html).toContain('https://schema.org/InStock');
+    expect(html).toContain('OfferShippingDetails');
+    expect(html).toContain('MerchantReturnPolicy');
+    expect(html).toContain('"merchantReturnDays":30');
   });
 });

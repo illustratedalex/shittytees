@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Metadata } from 'next';
+import GoogleAnalytics from '@/components/analytics/GoogleAnalytics';
 import { defaultShareImage } from '@/lib/seo/site';
 import { Providers } from './providers';
 import '@/styles/globals.css';
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         className="bg-[#111111] text-[#f3efe6]"
         style={fontVariables}
       >
+        <GoogleAnalytics />
         <Providers>{children}</Providers>
       </body>
     </html>
