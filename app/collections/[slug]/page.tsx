@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cache } from 'react';
 import { getCollectionBySlug, getProductsByCollection } from '@/lib/catalog/service';
-import { collectionCanonicalPath, collectionIsIndexable } from '@/lib/seo/collections';
+import { collectionCanonicalPath, collectionIsIndexable, collectionSeoCopy } from '@/lib/seo/collections';
 import { defaultShareImage } from '@/lib/seo/site';
 import ProductTile from '@/components/product/ProductTile';
 import { SiteFooter, SiteHeader } from '@/components/layout';
@@ -23,7 +23,9 @@ export const getCollectionPageState = cache(async function getCollectionPageStat
     products,
     isArchive: collection?.slug === 'archive',
     isComingSoon: collection?.slug === 'artists-bench' && products.length === 0,
-    bodyCopy: collection ? COLLECTION_BODY_COPY[collection.slug] || collection.description : undefined,
+    bodyCopy: collection
+      ? collectionSeoCopy(collection.slug, collection.name, COLLECTION_BODY_COPY[collection.slug] || collection.description).intro
+      : undefined,
   };
 });
 
@@ -41,10 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${collection.name} | ShittyTees`;
-  const description = collection.slug === 'artists-bench'
-      ? 'Original ShittyTees apparel inspired by sketchbooks, tattoo shops, late nights, and the people who make things by hand.'
-      : collection.description;
+  const seo = collectionSeoCopy(collection.slug, collection.name, collection.description);
+  const title = seo.title;
+  const description = seo.description;
   const canonical = collectionCanonicalPath(collection.slug);
 
   return {
@@ -79,7 +80,7 @@ export default async function CollectionSlugPage({ params }: Props) {
     );
   }
 
-  if (SHITTY_COLLECTIONS.some(c=>c.slug===slug)) return <><SiteHeader/><main className="storefront"><section className="store-section site-shell"><Link href="/collections" className="store-text-link">← The Shitty Tees family</Link><p className="store-eyebrow mt-6">A Shitty Tees collection</p><h1 className="store-page-title">{collection.name.toUpperCase()}.</h1><p className="store-page-description">{collection.description}</p>{products.length?<div className="shop-grid">{products.map(product=><ProductTile key={product.id} product={product}/>)}</div>:<p className="store-release-message">The first shirts are being prepared. Check back for the release.</p>}</section></main><SiteFooter/></>;
+  if (SHITTY_COLLECTIONS.some(c=>c.slug===slug)) return <><SiteHeader/><main className="storefront"><section className="store-section site-shell"><Link href="/collections" className="store-text-link">← The Shitty Tees family</Link><p className="store-eyebrow mt-6">A Shitty Tees collection</p><h1 className="store-page-title">{collection.name.toUpperCase()}.</h1><p className="store-page-description">{bodyCopy}</p>{products.length?<div className="shop-grid">{products.map(product=><ProductTile key={product.id} product={product}/>)}</div>:<p className="store-release-message">The first shirts are being prepared. Check back for the release.</p>}</section></main><SiteFooter/></>;
 
 
   return (

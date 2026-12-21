@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { utilityPageMetadata } from '@/lib/seo/pages';
+
+export const metadata: Metadata = utilityPageMetadata(
+  'Terms of Service | Shitty Tees',
+  'Terms for shopping at Shitty Tees, including product information, pricing, availability, order acceptance, and limitation of liability.',
+  '/terms',
+);
 
 export default function TermsPage() {
   return (
