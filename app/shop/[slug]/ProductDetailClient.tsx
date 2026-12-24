@@ -36,7 +36,12 @@ export interface ProductViewModel {
     color: string;
     retailPrice: number;
     available: boolean;
+    productId?: string;
+    productName?: string;
+    productSlug?: string;
   }>;
+  blackSibling?: ProductViewModel;
+  initialColor?: string;
 }
 
 interface Props {
@@ -52,27 +57,53 @@ function formatLabel(value: string): string {
   return value.replace(/-/g, ' ');
 }
 
+function variantsForProduct(product: ProductViewModel): ProductViewModel['variants'] {
+  const own = product.variants.map((variant) => ({
+    ...variant,
+    productId: variant.productId || product.id,
+    productName: variant.productName || product.name,
+    productSlug: variant.productSlug || product.slug,
+  }));
+  const black = product.blackSibling
+    ? product.blackSibling.variants.map((variant) => ({
+      ...variant,
+      productId: product.blackSibling!.id,
+      productName: product.blackSibling!.name,
+      productSlug: product.blackSibling!.slug,
+    }))
+    : [];
+  return [...black, ...own];
+}
+
 export default function ProductDetailClient({ product, relatedProducts }: Props) {
   const { addItem } = useCart();
-  const [selectedSize, setSelectedSize] = useState(product.variants[0]?.size || '');
-  const [selectedColor, setSelectedColor] = useState(product.variants[0]?.color || '');
+  const variants = useMemo(() => variantsForProduct(product), [product]);
+  const colors = useMemo(() => Array.from(new Set(variants.map((variant) => variant.color))), [variants]);
+  const requestedColor = product.initialColor && colors.includes(product.initialColor) ? product.initialColor : '';
+  const defaultColor = requestedColor || (product.blackSibling && colors.includes('Black') ? 'Black' : '') || variants[0]?.color || '';
+  const defaultSize = variants.find((variant) => variant.color === defaultColor && variant.available)?.size
+    || variants.find((variant) => variant.color === defaultColor)?.size
+    || variants[0]?.size
+    || '';
+  const [selectedSize, setSelectedSize] = useState(defaultSize);
+  const [selectedColor, setSelectedColor] = useState(defaultColor);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const [addError, setAddError] = useState('');
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
-  const gallery = useMemo(() => resolvePurchasableGallery(product), [product]);
-  const selectedGalleryImage = gallery[selectedImageIndex] || gallery[0];
-  const selectedImage = selectedGalleryImage ? toResolvedProductImage(selectedGalleryImage) : resolveProductImage(product);
-  const cartImage = resolveCartThumbnail(product);
-  const sizes = useMemo(() => Array.from(new Set(product.variants.map((variant) => variant.size))), [product.variants]);
-  const colors = useMemo(() => Array.from(new Set(product.variants.map((variant) => variant.color))), [product.variants]);
-  const hasColorOptions = colors.length > 1;
-
   const selectedVariant = useMemo(() => {
-    return product.variants.find((variant) => variant.size === selectedSize && variant.color === selectedColor)
-;
-  }, [product.variants, selectedColor, selectedSize]);
+    return variants.find((variant) => variant.size === selectedSize && variant.color === selectedColor);
+  }, [variants, selectedColor, selectedSize]);
+  const galleryProduct = selectedVariant?.productSlug && product.blackSibling && selectedVariant.productSlug === product.blackSibling.slug
+    ? product.blackSibling
+    : product;
+  const gallery = useMemo(() => resolvePurchasableGallery(galleryProduct), [galleryProduct]);
+  const selectedGalleryImage = gallery[selectedImageIndex] || gallery[0];
+  const selectedImage = selectedGalleryImage ? toResolvedProductImage(selectedGalleryImage) : resolveProductImage(galleryProduct);
+  const cartImage = resolveCartThumbnail(galleryProduct);
+  const sizes = useMemo(() => Array.from(new Set(variants.map((variant) => variant.size))), [variants]);
+  const hasColorOptions = colors.length > 1;
 
   const collectionLabel = product.collectionSlug ? formatLabel(product.collectionSlug) : '';
 
@@ -81,11 +112,11 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
 
     if (!hasColorOptions) return;
 
-    const exactMatchExists = product.variants.some((variant) => variant.size === nextSize && variant.color === selectedColor);
+    const exactMatchExists = variants.some((variant) => variant.size === nextSize && variant.color === selectedColor);
     if (exactMatchExists) return;
 
-    const nextColor = product.variants.find((variant) => variant.size === nextSize && variant.available)?.color
-      || product.variants.find((variant) => variant.size === nextSize)?.color;
+    const nextColor = variants.find((variant) => variant.size === nextSize && variant.available)?.color
+      || variants.find((variant) => variant.size === nextSize)?.color;
 
     if (nextColor) {
       setSelectedColor(nextColor);
@@ -94,12 +125,13 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
 
   const onColorSelect = (nextColor: string) => {
     setSelectedColor(nextColor);
+    setSelectedImageIndex(0);
 
-    const exactMatchExists = product.variants.some((variant) => variant.size === selectedSize && variant.color === nextColor);
+    const exactMatchExists = variants.some((variant) => variant.size === selectedSize && variant.color === nextColor);
     if (exactMatchExists) return;
 
-    const nextSize = product.variants.find((variant) => variant.color === nextColor && variant.available)?.size
-      || product.variants.find((variant) => variant.color === nextColor)?.size;
+    const nextSize = variants.find((variant) => variant.color === nextColor && variant.available)?.size
+      || variants.find((variant) => variant.color === nextColor)?.size;
 
     if (nextSize) {
       setSelectedSize(nextSize);
@@ -114,7 +146,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
       return;
     }
 
-    const readiness = evaluateVariantFulfillmentReadiness(product.id, selectedVariant.id);
+    const readiness = evaluateVariantFulfillmentReadiness(selectedVariant.productId || product.id, selectedVariant.id);
     if (!readiness.ready) {
       setAddError('This product variant is not ready for checkout yet.');
       return;
@@ -123,10 +155,10 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
     setAddError('');
 
     const cartItem: CartItem = {
-      productId: product.id,
+      productId: selectedVariant.productId || product.id,
       variantId: selectedVariant.id,
       quantity,
-      name: product.name,
+      name: selectedVariant.productName || product.name,
       image: cartImage,
       size: selectedVariant.size,
       color: selectedVariant.color,
@@ -186,7 +218,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                 <p className="block font-semibold text-[#f2e8d5] mb-3 text-xs uppercase tracking-[0.14em]">Size</p>
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
                   {sizes.map((size) => {
-                    const sizeMatchesCurrentColor = product.variants.filter((variant) => variant.size === size)
+                    const sizeMatchesCurrentColor = variants.filter((variant) => variant.size === size)
                       .filter((variant) => !hasColorOptions || variant.color === selectedColor);
                     const sizeExists = sizeMatchesCurrentColor.length > 0;
                     const sizeAvailable = sizeMatchesCurrentColor.some((variant) => variant.available);
@@ -217,7 +249,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                   <p className="block font-semibold text-[#f2e8d5] mb-3 text-xs uppercase tracking-[0.14em]">Color</p>
                   <div className="flex flex-wrap gap-2.5">
                     {colors.map((color) => {
-                      const colorMatchesCurrentSize = product.variants.filter((variant) => variant.color === color && variant.size === selectedSize);
+                      const colorMatchesCurrentSize = variants.filter((variant) => variant.color === color && variant.size === selectedSize);
                       const colorExists = colorMatchesCurrentSize.length > 0;
                       const colorAvailable = colorMatchesCurrentSize.some((variant) => variant.available);
 

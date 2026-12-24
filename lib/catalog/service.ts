@@ -1,12 +1,13 @@
 import { isStorefrontProductReady } from '@/lib/products/storefrontReadiness';
 import { COLLECTIONS } from '@/lib/data/products';
 import type { Collection, Product } from '@/lib/types/product';
+import { collapseBlackSiblingListings, type StorefrontProduct } from './blackSibling';
 import { selectProductsForCollection } from './collectionMembership';
 import { getCatalogRepository } from './index';
 
-export async function getPublicProducts(): Promise<Product[]> {
+export async function getPublicProducts(): Promise<StorefrontProduct[]> {
   const repository = getCatalogRepository();
-  return (await repository.listPublic()).filter(isStorefrontProductReady);
+  return collapseBlackSiblingListings((await repository.listPublic()).filter(isStorefrontProductReady));
 }
 
 export async function getAllProducts(): Promise<Product[]> {
@@ -24,12 +25,12 @@ export async function getAnyProductBySlug(slug: string): Promise<Product | undef
   return (await repository.getBySlug(slug)) || undefined;
 }
 
-export async function getFeaturedProducts(): Promise<Product[]> {
+export async function getFeaturedProducts(): Promise<StorefrontProduct[]> {
   const products = await getPublicProducts();
   return products.filter((product) => product.featured);
 }
 
-export async function getProductsByCollection(collectionSlug: string): Promise<Product[]> {
+export async function getProductsByCollection(collectionSlug: string): Promise<StorefrontProduct[]> {
   return selectProductsForCollection(await getPublicProducts(), collectionSlug);
 }
 
