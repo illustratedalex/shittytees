@@ -5,7 +5,8 @@ import { useMemo, useState } from 'react';
 import { useCart } from '@/lib/hooks/useCart';
 import { CartItem } from '@/lib/types/cart';
 import { evaluateVariantFulfillmentReadiness } from '@/lib/fulfillment/readiness';
-import { resolveProductGallery, resolveProductImage, toResolvedProductImage } from '@/lib/products/imageResolver';
+import DesignShowcase from '@/components/product/DesignShowcase';
+import { resolvePurchasableGallery, resolveProductImage, toResolvedProductImage } from '@/lib/products/imageResolver';
 import { SiteFooter, SiteHeader } from '@/components/layout';
 import Button from '@/components/common/Button';
 import Price from '@/components/common/Price';
@@ -35,7 +36,12 @@ export interface ProductViewModel {
     color: string;
     retailPrice: number;
     available: boolean;
+    productId?: string;
+    productName?: string;
+    productSlug?: string;
   }>;
+  blackSibling?: ProductViewModel;
+  initialColor?: string;
 }
 
 interface Props {
@@ -51,29 +57,53 @@ function formatLabel(value: string): string {
   return value.replace(/-/g, ' ');
 }
 
+function variantsForProduct(product: ProductViewModel): ProductViewModel['variants'] {
+  const own = product.variants.map((variant) => ({
+    ...variant,
+    productId: variant.productId || product.id,
+    productName: variant.productName || product.name,
+    productSlug: variant.productSlug || product.slug,
+  }));
+  const black = product.blackSibling
+    ? product.blackSibling.variants.map((variant) => ({
+      ...variant,
+      productId: product.blackSibling!.id,
+      productName: product.blackSibling!.name,
+      productSlug: product.blackSibling!.slug,
+    }))
+    : [];
+  return [...black, ...own];
+}
+
 export default function ProductDetailClient({ product, relatedProducts }: Props) {
   const { addItem } = useCart();
-  const [selectedSize, setSelectedSize] = useState(product.variants[0]?.size || '');
-  const [selectedColor, setSelectedColor] = useState(product.variants[0]?.color || '');
+  const variants = useMemo(() => variantsForProduct(product), [product]);
+  const colors = useMemo(() => Array.from(new Set(variants.map((variant) => variant.color))), [variants]);
+  const requestedColor = product.initialColor && colors.includes(product.initialColor) ? product.initialColor : '';
+  const defaultColor = requestedColor || (product.blackSibling && colors.includes('Black') ? 'Black' : '') || variants[0]?.color || '';
+  const defaultSize = variants.find((variant) => variant.color === defaultColor && variant.available)?.size
+    || variants.find((variant) => variant.color === defaultColor)?.size
+    || variants[0]?.size
+    || '';
+  const [selectedSize, setSelectedSize] = useState(defaultSize);
+  const [selectedColor, setSelectedColor] = useState(defaultColor);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const [addError, setAddError] = useState('');
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
-  const gallery = useMemo(() => resolveProductGallery(product), [product]);
-  const selectedGalleryImage = gallery[selectedImageIndex] || gallery[0];
-  const selectedImage = selectedGalleryImage ? toResolvedProductImage(selectedGalleryImage) : resolveProductImage(product);
-  const cartImage = resolveCartThumbnail(product);
-  const sizes = useMemo(() => Array.from(new Set(product.variants.map((variant) => variant.size))), [product.variants]);
-  const colors = useMemo(() => Array.from(new Set(product.variants.map((variant) => variant.color))), [product.variants]);
-  const hasColorOptions = colors.length > 1;
-
   const selectedVariant = useMemo(() => {
-    return product.variants.find((variant) => variant.size === selectedSize && variant.color === selectedColor)
-      || product.variants.find((variant) => variant.size === selectedSize)
-      || product.variants.find((variant) => variant.available)
-      || product.variants[0];
-  }, [product.variants, selectedColor, selectedSize]);
+    return variants.find((variant) => variant.size === selectedSize && variant.color === selectedColor);
+  }, [variants, selectedColor, selectedSize]);
+  const galleryProduct = selectedVariant?.productSlug && product.blackSibling && selectedVariant.productSlug === product.blackSibling.slug
+    ? product.blackSibling
+    : product;
+  const gallery = useMemo(() => resolvePurchasableGallery(galleryProduct), [galleryProduct]);
+  const selectedGalleryImage = gallery[selectedImageIndex] || gallery[0];
+  const selectedImage = selectedGalleryImage ? toResolvedProductImage(selectedGalleryImage) : resolveProductImage(galleryProduct);
+  const cartImage = resolveCartThumbnail(galleryProduct);
+  const sizes = useMemo(() => Array.from(new Set(variants.map((variant) => variant.size))), [variants]);
+  const hasColorOptions = colors.length > 1;
 
   const collectionLabel = product.collectionSlug ? formatLabel(product.collectionSlug) : '';
 
@@ -82,11 +112,11 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
 
     if (!hasColorOptions) return;
 
-    const exactMatchExists = product.variants.some((variant) => variant.size === nextSize && variant.color === selectedColor);
+    const exactMatchExists = variants.some((variant) => variant.size === nextSize && variant.color === selectedColor);
     if (exactMatchExists) return;
 
-    const nextColor = product.variants.find((variant) => variant.size === nextSize && variant.available)?.color
-      || product.variants.find((variant) => variant.size === nextSize)?.color;
+    const nextColor = variants.find((variant) => variant.size === nextSize && variant.available)?.color
+      || variants.find((variant) => variant.size === nextSize)?.color;
 
     if (nextColor) {
       setSelectedColor(nextColor);
@@ -95,12 +125,13 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
 
   const onColorSelect = (nextColor: string) => {
     setSelectedColor(nextColor);
+    setSelectedImageIndex(0);
 
-    const exactMatchExists = product.variants.some((variant) => variant.size === selectedSize && variant.color === nextColor);
+    const exactMatchExists = variants.some((variant) => variant.size === selectedSize && variant.color === nextColor);
     if (exactMatchExists) return;
 
-    const nextSize = product.variants.find((variant) => variant.color === nextColor && variant.available)?.size
-      || product.variants.find((variant) => variant.color === nextColor)?.size;
+    const nextSize = variants.find((variant) => variant.color === nextColor && variant.available)?.size
+      || variants.find((variant) => variant.color === nextColor)?.size;
 
     if (nextSize) {
       setSelectedSize(nextSize);
@@ -115,7 +146,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
       return;
     }
 
-    const readiness = evaluateVariantFulfillmentReadiness(product.id, selectedVariant.id);
+    const readiness = evaluateVariantFulfillmentReadiness(selectedVariant.productId || product.id, selectedVariant.id);
     if (!readiness.ready) {
       setAddError('This product variant is not ready for checkout yet.');
       return;
@@ -124,10 +155,10 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
     setAddError('');
 
     const cartItem: CartItem = {
-      productId: product.id,
+      productId: selectedVariant.productId || product.id,
       variantId: selectedVariant.id,
       quantity,
-      name: product.name,
+      name: selectedVariant.productName || product.name,
       image: cartImage,
       size: selectedVariant.size,
       color: selectedVariant.color,
@@ -140,10 +171,14 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
     setTimeout(() => setAdded(false), 2000);
   };
 
+  const hasDraftCopy = /review copy|update this description|imported from printful|new from printful|placeholder/i.test(`${product.description} ${product.shortDescription}`);
+  const hasPurchaseImage = selectedImage.source !== 'placeholder' && !selectedImage.isPreview;
+  if (hasDraftCopy || !hasPurchaseImage) return <><SiteHeader /><main className="storefront"><section className="store-section site-shell"><Link href="/shop" className="store-text-link">← Back to the shirts</Link><p className="store-eyebrow mt-10">A better shirt is on the way</p><h1 className="store-page-title">{product.name}</h1><p className="store-page-description">This design is being updated. It will be available when the artwork and shirt are ready.</p><div className="store-section-heading next-design-heading"><h2>MEET THE NEXT RELEASE.</h2></div><DesignShowcase /></section></main><SiteFooter /></>;
+
   return (
     <>
       <SiteHeader />
-      <main className="min-h-screen bg-[#0b0b0b] pt-[5rem]">
+      <main className="store-product">
         <div className="site-shell section-shell pdp-shell">
           <Link href="/shop" className="text-[#c9beaa] hover:text-[#f2e8d5] text-sm tracking-[0.04em] font-semibold mb-8 inline-flex items-center gap-2 focus-visible-ring rounded-sm">
             ← Back to Shop
@@ -175,6 +210,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
               <p className="text-[#c9beaa] text-[1rem] mt-4 leading-relaxed max-w-[38ch]">{product.shortDescription || product.description}</p>
 
               <Price amount={selectedVariant?.retailPrice || product.retailPrice} currency={product.currency || 'USD'} className="mt-5 text-[1.7rem] sm:text-[1.95rem] text-[#f2e8d5]" />
+              <p className="text-[#c9beaa] text-sm mt-2">Plus delivery & handling. Review your total before payment.</p>
 
               <p className="text-[#b9ad97] text-[0.95rem] mt-5 leading-relaxed max-w-[46ch]">{product.description}</p>
 
@@ -182,7 +218,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                 <p className="block font-semibold text-[#f2e8d5] mb-3 text-xs uppercase tracking-[0.14em]">Size</p>
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
                   {sizes.map((size) => {
-                    const sizeMatchesCurrentColor = product.variants.filter((variant) => variant.size === size)
+                    const sizeMatchesCurrentColor = variants.filter((variant) => variant.size === size)
                       .filter((variant) => !hasColorOptions || variant.color === selectedColor);
                     const sizeExists = sizeMatchesCurrentColor.length > 0;
                     const sizeAvailable = sizeMatchesCurrentColor.some((variant) => variant.available);
@@ -213,7 +249,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                   <p className="block font-semibold text-[#f2e8d5] mb-3 text-xs uppercase tracking-[0.14em]">Color</p>
                   <div className="flex flex-wrap gap-2.5">
                     {colors.map((color) => {
-                      const colorMatchesCurrentSize = product.variants.filter((variant) => variant.color === color && variant.size === selectedSize);
+                      const colorMatchesCurrentSize = variants.filter((variant) => variant.color === color && variant.size === selectedSize);
                       const colorExists = colorMatchesCurrentSize.length > 0;
                       const colorAvailable = colorMatchesCurrentSize.some((variant) => variant.available);
 
@@ -272,9 +308,10 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
               <Button
                 type="button"
                 onClick={handleAddToCart}
+                disabled={!selectedVariant?.available || !selectedVariant?.printfulVariantId}
                 className={`w-full px-8 py-4 mb-3 text-[0.82rem] tracking-[0.14em] ${added ? 'bg-[#2d6d4a] text-white hover:bg-[#286342] border-transparent' : ''}`}
               >
-                {added ? 'Added to Cart' : 'ADD TO CART'}
+                {!selectedVariant?.available || !selectedVariant?.printfulVariantId ? 'Currently unavailable' : added ? 'Added to Cart' : 'ADD TO CART'}
               </Button>
 
               {addError ? <p className="text-sm text-[#e7b2b2] mb-3">{addError}</p> : null}

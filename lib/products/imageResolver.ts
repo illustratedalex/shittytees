@@ -1,5 +1,6 @@
 import { IMPORTED_PRINTFUL_PRODUCTS } from '@/data/printfulImportedCatalog';
 import { getProductPresentation, isRealProductImage, type ProductPresentation } from '@/data/productPresentation';
+import { isPrintfulCatalogPhoto } from '@/lib/products/printfulCatalogPhoto';
 import type { Product } from '@/lib/types/product';
 
 export type ProductImageRole =
@@ -203,7 +204,7 @@ function collectImportedImages(product: ProductLike, imported?: ImportedImageRec
   const seen = new Set<string>();
 
   const add = (url?: string) => {
-    if (!isRealProductImage(url) || seen.has(url as string)) return;
+    if (!isRealProductImage(url) || isPrintfulCatalogPhoto(url) || seen.has(url as string)) return;
     const resolvedUrl = url as string;
     seen.add(resolvedUrl);
     images.push(makeImage(resolvedUrl, classifyImportedUrl(resolvedUrl, imported, hints), 'printful', product.name));
@@ -214,7 +215,7 @@ function collectImportedImages(product: ProductLike, imported?: ImportedImageRec
   for (const url of imported.alternateMockupUrls || []) add(url);
 
   for (const file of imported.artworkFiles || []) {
-    if (isRealProductImage(file.url) && !seen.has(file.url as string)) {
+    if (isRealProductImage(file.url) && !isPrintfulCatalogPhoto(file.url) && !seen.has(file.url as string)) {
       seen.add(file.url as string);
       images.push(makeImage(file.url as string, 'artwork', 'printful', product.name));
     }
@@ -224,7 +225,7 @@ function collectImportedImages(product: ProductLike, imported?: ImportedImageRec
 }
 
 function collectArtworkImages(product: ProductLike): ProductImage[] {
-  const artwork = product.images[0]?.src;
+  const artwork = product.images.find((image) => isRealProductImage(image.src) && !isPrintfulCatalogPhoto(image.src))?.src;
   if (!isRealProductImage(artwork)) {
     return [];
   }
@@ -280,6 +281,15 @@ export function resolveProductGallery(product: ProductLike): ProductImage[] {
     ...collectImportedImages(product, imported),
     ...collectArtworkImages(product),
   ]);
+}
+
+// Gallery shown on the product page. Artwork-only entries (the blank Printful shirt
+// stored as the first synced image) are previews, and selecting one flips the whole
+// page into the "being updated" state, so keep them out whenever a real mockup exists.
+export function resolvePurchasableGallery(product: ProductLike): ProductImage[] {
+  const gallery = resolveProductGallery(product);
+  const mockups = gallery.filter((image) => image.role !== 'artwork');
+  return mockups.length ? mockups : gallery;
 }
 
 export function resolvePrimaryProductImageData(product: ProductLike): ProductImage | undefined {

@@ -1,4 +1,29 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { shippingServiceJsonLd } from '@/lib/seo/merchant';
+import { serializeJsonLd } from '@/lib/seo/product';
+import { defaultShareImage } from '@/lib/seo/site';
+
+const title = 'FAQ | Shitty Tees';
+const description = 'Shipping times, damaged shirts, returns, and the other practical questions about ordering a shirt from Shitty Tees.';
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: '/faq' },
+  openGraph: {
+    title,
+    description,
+    url: '/faq',
+    type: 'website',
+    images: [defaultShareImage],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+  },
+};
 
 export default function FAQPage() {
   const faqs = [
@@ -12,6 +37,10 @@ export default function FAQPage() {
 
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(shippingServiceJsonLd()) }}
+      />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
         <Link href="/" className="text-red-900 hover:text-red-950 text-sm font-semibold mb-8 inline-flex items-center gap-2">
           ← Back
