@@ -23,7 +23,7 @@ export default function ProductTile({
 }: ProductTileProps) {
   const targetHref = href || `/shop/${product.slug}`;
   const resolvedImage = useMockup
-    ? resolveProductImage(product)
+    ? resolveProductImage(product.imageSlug ? { ...product, slug: product.imageSlug } : product)
     : {
         src: product.images[0]?.src || '',
         alt: product.images[0]?.alt || `${product.name} image`,

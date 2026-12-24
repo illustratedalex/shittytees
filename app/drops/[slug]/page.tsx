@@ -70,7 +70,7 @@ export default async function DropPage({ params }: Props) {
     drop.featuredProductSlugs.includes(product.slug),
   );
   const storyProduct = dropProducts[0] || publicProducts[0];
-  const storyImage = storyProduct ? resolveProductImage(storyProduct) : undefined;
+  const storyImage = storyProduct ? resolveProductImage(storyProduct.imageSlug ? { ...storyProduct, slug: storyProduct.imageSlug } : storyProduct) : undefined;
 
   return (
     <>
