@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { getProductPresentation, isRealProductImage } from '@/data/productPresentation';
+import { PRODUCT_PRESENTATIONS, getProductPresentation, isRealProductImage } from '@/data/productPresentation';
 import { blackSlugForMainProduct, mainSlugForBlackProduct } from '@/lib/catalog/blackSibling';
 import { isPrintfulCatalogPhoto } from '@/lib/products/printfulCatalogPhoto';
 import { siteOrigin } from '@/lib/seo/site';
@@ -31,6 +31,40 @@ export function shareMockupForSlug(slug: string): string | undefined {
 export function shareMockupForProduct(product: { slug: string; images: Array<{ src: string }> }): string | undefined {
   return shareMockupForSlug(product.slug)
     || product.images.map((image) => image.src).find((src) => isShareMockup(src));
+}
+
+export function fallbackListingMockups(limit = 4): string[] {
+  const urls: string[] = [];
+  const ranked = [
+    ...PRODUCT_PRESENTATIONS.filter((presentation) => presentation.slug.endsWith('-black')),
+    ...PRODUCT_PRESENTATIONS.filter((presentation) => !presentation.slug.endsWith('-black')),
+  ];
+  for (const presentation of ranked) {
+    const mockup = shareMockupForSlug(presentation.slug);
+    if (mockup && !urls.includes(mockup)) urls.push(mockup);
+    if (urls.length >= limit) break;
+  }
+  return urls;
+}
+
+export function listingShareMockups(
+  products: Array<{ slug: string; imageSlug?: string; images: Array<{ src: string }> }>,
+  limit = 4,
+): string[] {
+  const urls: string[] = [];
+  for (const product of products) {
+    const mockup = shareMockupForProduct({
+      slug: product.imageSlug || product.slug,
+      images: product.images,
+    });
+    if (mockup && !urls.includes(mockup)) urls.push(mockup);
+    if (urls.length >= limit) return urls;
+  }
+  for (const mockup of fallbackListingMockups(limit)) {
+    if (!urls.includes(mockup)) urls.push(mockup);
+    if (urls.length >= limit) break;
+  }
+  return urls;
 }
 
 export function productShareImagePath(slug: string): string {

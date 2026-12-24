@@ -1,7 +1,6 @@
 import { getCollectionPageState } from '@/app/collections/[slug]/page';
-import { storefrontImageProduct } from '@/lib/catalog/blackSibling';
 import { getPublicProducts } from '@/lib/catalog/service';
-import { SHARE_CARD_CONTENT_TYPE, SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH, shareMockupForProduct } from '@/lib/seo/shareCard';
+import { SHARE_CARD_CONTENT_TYPE, SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH, listingShareMockups } from '@/lib/seo/shareCard';
 import { renderListingShareCard } from '@/lib/seo/shareCardImage';
 
 export const runtime = 'nodejs';
@@ -18,9 +17,5 @@ export default async function Image({ params }: Props) {
   const { slug } = await params;
   const { collection, products } = await getCollectionPageState(slug);
   const source = products.length ? products : await getPublicProducts();
-  const mockups = source
-    .map((product) => shareMockupForProduct(storefrontImageProduct(product)))
-    .filter((src): src is string => Boolean(src));
-
-  return renderListingShareCard(collection?.name || 'Shitty Tees', mockups);
+  return renderListingShareCard(collection?.name || 'Shitty Tees', listingShareMockups(source));
 }

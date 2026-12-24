@@ -3,7 +3,7 @@ import { metadata as homeMetadata } from '@/app/page';
 import { metadata as shopMetadata } from '@/app/shop/page';
 import { generateMetadata as generateCollectionMetadata } from '@/app/collections/[slug]/page';
 import { PRODUCT_PRESENTATIONS } from '@/data/productPresentation';
-import { isPrintfulCatalogPhoto, listingShareImage, productShareImage, shareMockupForSlug } from '@/lib/seo/shareCard';
+import { fallbackListingMockups, isPrintfulCatalogPhoto, listingShareImage, productShareImage, shareMockupForSlug } from '@/lib/seo/shareCard';
 
 const SHOP_SLUGS = [
   '2027-same-shit-higher-prices',
@@ -74,6 +74,12 @@ describe('share cards', () => {
       expect(mockup, slug).toBeTruthy();
       expect(isPrintfulCatalogPhoto(mockup)).toBe(false);
     }
+  });
+
+  it('builds listing share mockups from real black design previews', () => {
+    const mockups = fallbackListingMockups();
+    expect(mockups.length).toBeGreaterThan(0);
+    expect(mockups.every((src) => !isPrintfulCatalogPhoto(src))).toBe(true);
   });
 
   it('falls back to a light mockup only when no black presentation exists', () => {

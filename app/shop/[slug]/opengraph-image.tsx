@@ -21,8 +21,8 @@ export default async function Image({ params }: Props) {
   const mainProduct = mainSlug ? await getPublicProductBySlug(mainSlug) : undefined;
   const listing = mainProduct && isStorefrontProductReady(mainProduct) ? mainProduct : product;
   const name = listing?.name || product?.name || 'Shitty Tees';
-  const mockup = (listing && shareMockupForProduct(listing))
-    || shareMockupForSlug(listing?.slug || slug)
+  const mockup = shareMockupForSlug(listing?.slug || slug)
+    || (listing && shareMockupForProduct(listing))
     || (product ? shareMockupForProduct(product) : undefined);
 
   return renderProductShareCard(name, mockup);
