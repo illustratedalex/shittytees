@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { cache } from 'react';
 import { getCollectionBySlug, getProductsByCollection } from '@/lib/catalog/service';
 import { collectionCanonicalPath, collectionIsIndexable, collectionSeoCopy } from '@/lib/seo/collections';
-import { defaultShareImage } from '@/lib/seo/site';
+import { listingShareImage } from '@/lib/seo/shareCard';
 import ProductTile from '@/components/product/ProductTile';
 import { SiteFooter, SiteHeader } from '@/components/layout';
 
@@ -60,7 +60,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: canonical,
       type: 'website',
-      images: [defaultShareImage],
+      images: [listingShareImage(canonical, title)],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [listingShareImage(canonical, title).url],
     },
   };
 }

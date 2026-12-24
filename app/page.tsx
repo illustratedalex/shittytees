@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getPublicProducts } from '@/lib/catalog/service';
-import { defaultShareImage } from '@/lib/seo/site';
+import { listingShareImage } from '@/lib/seo/shareCard';
 import { SiteFooter, SiteHeader } from '@/components/layout';
 import ProductTile from '@/components/product/ProductTile';
 import DesignShowcase from '@/components/product/DesignShowcase';
@@ -17,7 +17,13 @@ export const metadata: Metadata = {
     description: 'Original graphic tees. Dark humor, questionable leadership, and absolutely no filter.',
     url: '/',
     type: 'website',
-    images: [defaultShareImage],
+    images: [listingShareImage('/', 'Shitty Tees. Terrible ideas. Excellent shirts.')],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Shitty Tees — Wear your bad attitude.',
+    description: 'Original graphic tees. Dark humor, questionable leadership, and absolutely no filter.',
+    images: [listingShareImage('/', 'Shitty Tees. Terrible ideas. Excellent shirts.').url],
   },
 };
 export default async function Home() {

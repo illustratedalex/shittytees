@@ -56,12 +56,22 @@ describe('product page search metadata', () => {
     expect(metadata.title).toBe('Love Is Blind, Divorce Is Expensive Funny T-Shirt | Shitty Tees');
     expect(metadata.description).toBe(product.description);
     expect(metadata.alternates).toEqual({ canonical: '/shop/love-is-blind-divorce-is-expensive' });
+    expect(metadata.openGraph?.url).toBe('https://shittytees.com/shop/love-is-blind-divorce-is-expensive');
     expect(metadata.openGraph?.images).toEqual([
-      expect.objectContaining({
-        url: 'https://shittytees.com/images/collections/love-is-blind-divorce-is-expensive-printful-front.png',
-      }),
+      {
+        url: 'https://shittytees.com/shop/love-is-blind-divorce-is-expensive/opengraph-image',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: product.name,
+      },
+    ]);
+    expect(metadata.twitter?.images).toEqual([
+      'https://shittytees.com/shop/love-is-blind-divorce-is-expensive/opengraph-image',
     ]);
     expect(html).toContain('application/ld+json');
+    expect(html).toContain('/images/collections/love-is-blind-divorce-is-expensive-printful-front.png');
+    expect(html).not.toContain('files.cdn.printful.com/products/');
     expect(html).toContain('"@type":"Product"');
     expect(html).toContain('"name":"Shitty Tees"');
     expect(html).toContain('13.92');

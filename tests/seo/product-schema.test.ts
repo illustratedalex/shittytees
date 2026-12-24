@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatOfferPrice, productJsonLd, searchableProductTitle, serializeJsonLd } from '@/lib/seo/product';
+import { formatOfferPrice, productImageUrls, productJsonLd, searchableProductTitle, serializeJsonLd } from '@/lib/seo/product';
 import type { Product } from '@/lib/types/product';
 
 const loveIsBlind = {
@@ -35,6 +35,19 @@ describe('product search metadata', () => {
       'Elected, Not Housebroken Funny T-Shirt | Shitty Tees',
     );
     expect(searchableProductTitle('Already a T-Shirt')).toBe('Already a T-Shirt | Shitty Tees');
+  });
+
+  it('drops Printful catalog stock photos from Product image URLs', () => {
+    const urls = productImageUrls({
+      images: [
+        { id: 'blank', src: 'https://files.cdn.printful.com/products/71/9527_1787127099.jpg', alt: 'blank' },
+        { id: 'mockup', src: 'https://files.cdn.printful.com/files/2ab/2ab9ca3145516d8eac2256774fce8e8c_preview.png', alt: 'design' },
+      ],
+    }, 'https://shittytees.com');
+
+    expect(urls).toEqual([
+      'https://files.cdn.printful.com/files/2ab/2ab9ca3145516d8eac2256774fce8e8c_preview.png',
+    ]);
   });
 
   it('builds Product structured data from the shirt record', () => {

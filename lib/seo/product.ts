@@ -1,4 +1,5 @@
 import type { Product, ProductVariant } from '@/lib/types/product';
+import { isPrintfulCatalogPhoto } from '@/lib/products/printfulCatalogPhoto';
 import { merchantReturnPolicy, offerShippingDetails } from './merchant';
 import { absoluteAssetUrl, BRAND_NAME, siteOrigin } from './site';
 
@@ -28,6 +29,7 @@ export function formatOfferPrice(amount: number): string | undefined {
 export function productImageUrls(product: Pick<Product, 'images'>, origin = siteOrigin()): string[] {
   const urls: string[] = [];
   for (const image of product.images) {
+    if (isPrintfulCatalogPhoto(image.src)) continue;
     const url = absoluteAssetUrl(image.src, origin);
     if (url && !urls.includes(url)) urls.push(url);
   }
