@@ -2,7 +2,7 @@ import { SHITTY_COLLECTIONS } from '@/data/shittyCollections';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getPublicProducts } from '@/lib/catalog/service';
-import { defaultShareImage } from '@/lib/seo/site';
+import { listingShareImage } from '@/lib/seo/shareCard';
 import { SiteFooter, SiteHeader } from '@/components/layout';
 import ProductTile from '@/components/product/ProductTile';
 import DesignShowcase from '@/components/product/DesignShowcase';
@@ -16,7 +16,13 @@ export const metadata: Metadata = {
     description: 'Original graphic shirts with dark humor and absolutely no filter.',
     url: '/shop',
     type: 'website',
-    images: [defaultShareImage],
+    images: [listingShareImage('/shop', 'The Shirts | Shitty Tees')],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'The Shirts | Shitty Tees',
+    description: 'Original graphic shirts with dark humor and absolutely no filter.',
+    images: [listingShareImage('/shop', 'The Shirts | Shitty Tees').url],
   },
 };
 export default async function ShopPage() {

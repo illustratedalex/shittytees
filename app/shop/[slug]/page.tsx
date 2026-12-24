@@ -4,8 +4,8 @@ import { cache } from 'react';
 import { blackSiblingRedirectPath, blackSlugForMainProduct, mainSlugForBlackProduct } from '@/lib/catalog/blackSibling';
 import { getFeaturedProducts, getPublicProductBySlug } from '@/lib/catalog/service';
 import { isStorefrontProductReady } from '@/lib/products/storefrontReadiness';
-import { productImageUrls, productJsonLd, searchableProductTitle, serializeJsonLd } from '@/lib/seo/product';
-import { defaultShareImage } from '@/lib/seo/site';
+import { productJsonLd, searchableProductTitle, serializeJsonLd } from '@/lib/seo/product';
+import { productShareImage, shareMockupForProduct } from '@/lib/seo/shareCard';
 import type { Product } from '@/lib/types/product';
 import ProductDetailClient, { ProductViewModel } from './ProductDetailClient';
 
@@ -47,12 +47,6 @@ function toProductViewModel(product: Product): ProductViewModel {
 
 const loadPublicProduct = cache(async (slug: string) => getPublicProductBySlug(slug));
 
-function productSocialImages(product: Product) {
-  const primary = productImageUrls(product)[0];
-  if (!primary) return [defaultShareImage];
-  return [{ url: primary, alt: product.images[0]?.alt || product.name }];
-}
-
 async function loadBlackSibling(product: Product): Promise<Product | undefined> {
   if (mainSlugForBlackProduct(product.slug)) return undefined;
   const sibling = await loadPublicProduct(blackSlugForMainProduct(product.slug));
@@ -61,10 +55,18 @@ async function loadBlackSibling(product: Product): Promise<Product | undefined> 
 }
 
 function seoProduct(product: Product, blackSibling?: Product): Product {
-  if (!blackSibling) return product;
+  const imageProduct = blackSibling || product;
+  const mockup = shareMockupForProduct(imageProduct);
+  const images = mockup
+    ? [{ id: 'share-mockup', src: mockup, alt: `${product.name} shirt` }, ...imageProduct.images, ...product.images]
+    : [...imageProduct.images, ...product.images];
+
+  if (!blackSibling) {
+    return { ...product, images };
+  }
   return {
     ...product,
-    images: [...blackSibling.images, ...product.images],
+    images,
     variants: [...blackSibling.variants, ...product.variants],
     retailPrice: blackSibling.retailPrice,
   };
@@ -84,12 +86,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const mainSlug = mainSlugForBlackProduct(product.slug);
   const mainProduct = mainSlug ? await loadPublicProduct(mainSlug) : undefined;
   const canonicalProduct = mainProduct && isStorefrontProductReady(mainProduct) ? mainProduct : product;
-  const blackSibling = canonicalProduct.slug === product.slug ? await loadBlackSibling(product) : undefined;
-  const listing = seoProduct(canonicalProduct, blackSibling);
 
   const title = searchableProductTitle(canonicalProduct.name);
   const description = canonicalProduct.description;
-  const images = productSocialImages(listing);
+  const image = productShareImage(canonicalProduct.slug, canonicalProduct.name);
 
   return {
     title,
@@ -102,13 +102,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       type: 'website',
       url: `https://shittytees.com/shop/${canonicalProduct.slug}`,
-      images,
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: images.map((image) => image.url),
+      images: [image.url],
     },
   };
 }
