@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const requireAdminSessionMock = vi.hoisted(() => vi.fn());
 const syncPrintfulCatalogMock = vi.hoisted(() => vi.fn());
@@ -100,12 +100,20 @@ describe('api printful sync route', () => {
 });
 
 describe('cron printful sync route', () => {
+  const previousCronSecret = process.env.CRON_SECRET;
+
   beforeEach(() => {
     vi.clearAllMocks();
     getPrintfulEnvMock.mockReturnValue({ syncSecret: 'sync-secret-token' });
+    delete process.env.CRON_SECRET;
   });
 
-  it('allows cron secret requests', async () => {
+  afterEach(() => {
+    if (previousCronSecret === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = previousCronSecret;
+  });
+
+  it('allows the existing PRINTFUL_SYNC_SECRET', async () => {
     syncPrintfulCatalogMock.mockResolvedValueOnce({ checked: 1, created: 0, updated: 0, unchanged: 1, failed: 0, errors: [] });
 
     const { GET } = await import('@/app/api/cron/printful-sync/route');
@@ -115,9 +123,38 @@ describe('cron printful sync route', () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ ok: true });
+    expect(syncPrintfulCatalogMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows Vercel Cron bearer CRON_SECRET when it differs from the manual secret', async () => {
+    process.env.CRON_SECRET = 'vercel-cron-secret';
+    syncPrintfulCatalogMock.mockResolvedValueOnce({ checked: 1, created: 1, updated: 0, unchanged: 0, failed: 0, errors: [] });
+
+    const { GET } = await import('@/app/api/cron/printful-sync/route');
+    const response = await GET(makeGetRequest('https://shittytees.com/api/cron/printful-sync', {
+      authorization: 'Bearer vercel-cron-secret',
+    }));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ ok: true, result: { created: 1 } });
+  });
+
+  it('allows CRON_SECRET when the manual sync secret is unset', async () => {
+    getPrintfulEnvMock.mockReturnValue({ syncSecret: undefined });
+    process.env.CRON_SECRET = 'vercel-cron-secret';
+    syncPrintfulCatalogMock.mockResolvedValueOnce({ checked: 0, created: 0, updated: 0, unchanged: 0, failed: 0, errors: [] });
+
+    const { GET } = await import('@/app/api/cron/printful-sync/route');
+    const response = await GET(makeGetRequest('https://shittytees.com/api/cron/printful-sync', {
+      authorization: 'Bearer vercel-cron-secret',
+    }));
+
+    expect(response.status).toBe(200);
+    expect(syncPrintfulCatalogMock).toHaveBeenCalledTimes(1);
   });
 
   it('rejects missing or wrong cron secret', async () => {
+    process.env.CRON_SECRET = 'vercel-cron-secret';
     const { GET } = await import('@/app/api/cron/printful-sync/route');
 
     const missingSecretResponse = await GET(makeGetRequest('https://shittytees.com/api/cron/printful-sync'));
@@ -127,5 +164,6 @@ describe('cron printful sync route', () => {
       authorization: 'Bearer wrong-token',
     }));
     expect(wrongSecretResponse.status).toBe(401);
+    expect(syncPrintfulCatalogMock).not.toHaveBeenCalled();
   });
 });

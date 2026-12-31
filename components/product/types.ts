@@ -24,4 +24,5 @@ export interface MerchProduct {
   tags?: string[];
   images: MerchImage[];
   variants: MerchVariant[];
+  imageSlug?: string;
 }

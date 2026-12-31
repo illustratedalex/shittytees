@@ -1,8 +1,22 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { returnPolicyJsonLd } from '@/lib/seo/merchant';
+import { utilityPageMetadata } from '@/lib/seo/pages';
+import { serializeJsonLd } from '@/lib/seo/product';
+
+export const metadata: Metadata = utilityPageMetadata(
+  'Returns & Refunds | Shitty Tees',
+  'Return a Shitty Tees shirt within 30 days of receipt if it is unworn and unwashed. We provide a return label, cover return shipping, and refund within 7 business days.',
+  '/returns',
+);
 
 export default function ReturnsPage() {
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(returnPolicyJsonLd()) }}
+      />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
         <Link href="/" className="text-red-900 hover:text-red-950 text-sm font-semibold mb-8 inline-flex items-center gap-2">
           ← Back

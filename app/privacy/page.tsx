@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { utilityPageMetadata } from '@/lib/seo/pages';
+
+export const metadata: Metadata = utilityPageMetadata(
+  'Privacy Policy | Shitty Tees',
+  'How Shitty Tees collects, uses, and protects your name, email, shipping address, order history, and usage data. We do not sell your personal data.',
+  '/privacy',
+);
 
 export default function PrivacyPage() {
   return (

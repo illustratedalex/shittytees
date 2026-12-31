@@ -1,14 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getPrintfulEnv } from '@/lib/printful/env';
+import { isPrintfulCronRequestAuthorized } from '@/lib/printful/cronAuth';
 import { syncPrintfulCatalog } from '@/lib/printful/catalogSync';
 
-export async function GET(request: NextRequest) {
-  const env = getPrintfulEnv();
-  const expected = env.syncSecret;
-  const authHeader = request.headers.get('authorization') || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice('Bearer '.length) : '';
+export const dynamic = 'force-dynamic';
 
-  if (!expected || token !== expected) {
+export async function GET(request: NextRequest) {
+  if (!isPrintfulCronRequestAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

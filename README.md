@@ -108,6 +108,7 @@ All variables in `.env.example` must be set. For development/testing:
 ### Other Variables
 
 - `NEXT_PUBLIC_SITE_URL`: Used for Stripe redirect URLs. Default: `http://localhost:3000`
+- `NEXT_PUBLIC_GA_MEASUREMENT_ID`: Optional GA4 measurement ID (`G-XXXXXXXX`). Defaults to `G-7FWR0W7FMQ` so production tracking starts without extra Vercel setup. The storefront loads `gtag.js` only when the resolved value is a valid GA4 ID.
 - `NEXT_PUBLIC_DEMO_CHECKOUT`: When `true`, checkout returns a local demo confirmation route
 - `ORDER_REPOSITORY`: `file` or `postgres` (production should use `postgres`)
 - `DATABASE_URL`: required when `ORDER_REPOSITORY=postgres`
@@ -175,7 +176,7 @@ npm run catalog:migrate
 
 - Manual sync: `POST /api/printful/sync` (admin session or `Authorization: Bearer PRINTFUL_SYNC_SECRET`)
 - Sync status: `GET /api/printful/sync/status` (admin session)
-- Hourly automation: `GET /api/cron/printful-sync` via Vercel cron with `Authorization: Bearer PRINTFUL_SYNC_SECRET`
+- Hourly automation: `GET /api/cron/printful-sync` (`vercel.json`, `0 * * * *`) on the production deployment. Vercel Cron sends `Authorization: Bearer CRON_SECRET`. The same route still accepts `Authorization: Bearer PRINTFUL_SYNC_SECRET` for a manual call. New Printful products are stored as drafts.
 
 ### Type Checking
 
@@ -467,7 +468,7 @@ Admin dashboard showing:
 - [ ] Inventory management
 - [ ] Discount/coupon system
 - [ ] Email marketing integration
-- [ ] Analytics (Google Analytics 4)
+- [x] Analytics (Google Analytics 4) — defaults to `G-7FWR0W7FMQ`; override with `NEXT_PUBLIC_GA_MEASUREMENT_ID` if needed
 - [ ] Customer account pages
 
 ### Nice to Have

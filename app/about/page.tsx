@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { utilityPageMetadata } from '@/lib/seo/pages';
+
+export const metadata: Metadata = utilityPageMetadata(
+  'About | Shitty Tees',
+  'Shitty Tees prints original graphic shirts with genuine personality. Print-on-demand apparel made to order with Printful, built by DeadSignal.',
+  '/about',
+);
 
 export default function AboutPage() {
   return (

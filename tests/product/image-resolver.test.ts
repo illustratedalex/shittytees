@@ -120,3 +120,13 @@ describe('storefront image resolution', () => {
     expect(gallery[1].role).toBe('back-flat');
   });
 });
+
+describe('resolvePurchasableGallery', () => {
+  it('drops artwork-only previews so no thumbnail can flip the page to the draft state', async () => {
+    const { resolvePurchasableGallery } = await import('@/lib/products/imageResolver');
+    const product = { name: 'Elected, Not Housebroken', slug: 'elected-not-housebroken', images: [{ id: '1', src: 'https://files.cdn.printful.com/products/71/4016_1752236278.jpg', alt: 'blank' }] };
+    const gallery = resolvePurchasableGallery(product);
+    expect(gallery.length).toBeGreaterThan(0);
+    expect(gallery.every((image) => image.role !== 'artwork')).toBe(true);
+  });
+});
