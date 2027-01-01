@@ -22,6 +22,16 @@ export function blackSiblingRedirectPath(slug: string, mainIsPublic: boolean): s
   return `/shop/${mainSlug}?color=${BLACK_COLOR}`;
 }
 
+// Match the initial color and size selected by ProductDetailClient.
+function defaultListingPrice(product: Product, sibling?: Product): number {
+  const variants = [...(sibling?.variants || []), ...product.variants];
+  const color = sibling && variants.some(v => v.color === BLACK_COLOR) ? BLACK_COLOR : variants[0]?.color;
+  const size = variants.find(v => v.color === color && v.available)?.size
+    || variants.find(v => v.color === color)?.size || variants[0]?.size;
+  return variants.find(v => v.color === color && v.size === size)?.retailPrice
+    ?? sibling?.retailPrice ?? product.retailPrice;
+}
+
 export function collapseBlackSiblingListings(products: Product[]): StorefrontProduct[] {
   const bySlug = new Map(products.map((product) => [product.slug, product]));
 
@@ -30,12 +40,12 @@ export function collapseBlackSiblingListings(products: Product[]): StorefrontPro
     if (mainSlug && bySlug.has(mainSlug)) return [];
 
     const blackSibling = bySlug.get(blackSlugForMainProduct(product.slug));
-    if (!blackSibling) return [product];
+    if (!blackSibling) return [{ ...product, retailPrice: defaultListingPrice(product) }];
 
     return [{
       ...product,
       imageSlug: blackSibling.slug,
-      retailPrice: blackSibling.retailPrice,
+      retailPrice: defaultListingPrice(product, blackSibling),
     }];
   });
 }

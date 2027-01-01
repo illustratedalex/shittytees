@@ -49,6 +49,16 @@ describe('black sibling storefront listings', () => {
     expect(listings[1].imageSlug).toBeUndefined();
   });
 
+  it('uses the default variant price rather than a stale product base price', () => {
+    const main = product('new-year', 19.5);
+    const black = product('new-year-black', 19.5);
+    const variant = {id:'m',printfulVariantId:'123',name:'Black M',size:'M',color:'Black',colorHex:'#000',sku:'m',retailPrice:22,available:true};
+    black.variants = [variant];
+    expect(collapseBlackSiblingListings([main,black])[0].retailPrice).toBe(22);
+    main.variants = [variant];
+    expect(collapseBlackSiblingListings([main])[0].retailPrice).toBe(22);
+  });
+
   it('redirects a black sibling URL to the main listing with Black selected', () => {
     expect(blackSiblingRedirectPath('new-congress-same-assholes-black', true)).toBe(
       '/shop/new-congress-same-assholes?color=Black',

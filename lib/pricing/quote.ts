@@ -17,9 +17,10 @@ export async function quoteCostPlusOrder(items: StoreOrderItem[], address: Store
   for(let attempt=0;attempt<12;attempt++) {
     const costs = await estimate(items,address,shippingCents/100);
     const priced = calculateCostPlusTotal(costs.totalCents,quantity,CARD_FEE_ALLOWANCE);
-    const nextShipping = priced.totalCents-subtotalCents;
-    if(nextShipping<0) throw new Error('Catalog prices require review');
-    if(nextShipping===shippingCents) return {subtotal:subtotalCents/100,shipping:shippingCents/100,tax:0,total:priced.totalCents/100};
+    // Never charge negative delivery or silently discount the catalog subtotal.
+    const totalCents = Math.max(priced.totalCents, subtotalCents);
+    const nextShipping = totalCents-subtotalCents;
+    if(nextShipping===shippingCents) return {subtotal:subtotalCents/100,shipping:shippingCents/100,tax:0,total:totalCents/100};
     shippingCents=nextShipping;
   }
   throw new Error('Destination price could not be confirmed');
